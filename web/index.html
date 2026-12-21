@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>love_heart.py — Built From Scratch</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-crimson">
+  <div id="app" class="app-shell">
+    <!-- Optional VS Code-style Split Code Pane -->
+    <aside id="code-pane" class="code-pane hidden" aria-label="Source Code Pane">
+      <div class="code-topbar">
+        <div class="code-tab">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+          <span id="code-filename" class="code-filename">love_heart.py</span>
+          <span class="code-lang">Python 3.12</span>
+        </div>
+        <button id="btn-pane-export" class="mini-btn" title="Download Python script">Export .py</button>
+      </div>
+      <pre id="live-code-view" class="code-editor"></pre>
+      <div class="terminal-pane">
+        <div class="terminal-header">Terminal — zsh</div>
+        <div id="terminal-log" class="terminal-log"></div>
+      </div>
+    </aside>
+
+    <!-- Main Cinema Canvas Stage -->
+    <main class="stage-wrap">
+      <!-- Top Status & Audio Pill -->
+      <header class="top-bar">
+        <div class="status-pill">
+          <span class="live-dot"></span>
+          <span id="phase-label">conversation — love_heart.py</span>
+        </div>
+        <div class="top-right-controls">
+          <button id="btn-shape-cycle" class="pill-btn" title="Switch Artwork (Heart / Rose / Butterfly)">
+            <span id="shape-pill-icon">❤</span>
+            <span id="shape-pill-text">Velvet Heart</span>
+          </button>
+          <button id="btn-sound" class="pill-btn active" title="Play / Pause Teri Nazron Ke Sadke (from 1:53)">
+            <span id="sound-icon">🔊</span>
+            <span id="sound-label">Playing: Teri Nazron (1:53)</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Full-bleed Canvas -->
+      <canvas id="stage-canvas"></canvas>
+
+      <!-- Poetic Side Text beside Rose & Butterfly -->
+      <aside id="side-poem-overlay" class="side-poem-overlay hidden" aria-label="Romantic Side Poetry">
+        <div class="side-poem-kicker" id="side-poem-kicker">FOR YOU</div>
+        <div class="side-poem-lines" id="side-poem-lines"></div>
+        <div class="side-poem-sign" id="side-poem-sign">— ME</div>
+      </aside>
+
+      <!-- Act I: Romantic Typewriter Dialogue Overlay -->
+      <section id="act1-overlay" class="act1-overlay">
+        <div id="dialogue-speaker" class="dialogue-speaker">SHE</div>
+        <div id="dialogue-text" class="dialogue-text"></div>
+        <button id="btn-skip-intro" class="skip-btn">skip to artwork →</button>
+      </section>
+
+      <!-- Act II / III Bottom Poetic Caption -->
+      <section id="caption-overlay" class="caption-overlay hidden">
+        <div id="caption-speaker" class="caption-speaker">ME</div>
+        <div id="caption-quote" class="caption-quote">“teri nazron ke sadke, main jaan waar dunga.”</div>
+        <div id="caption-sub" class="caption-sub">HANDCRAFTED FROM SCRATCH · BUILT FOR YOU</div>
+      </section>
+
+      <!-- Floating Bottom Control Dock -->
+      <nav class="control-dock" aria-label="Playback and Edit Controls">
+        <button id="btn-replay" class="dock-btn" title="Replay from scratch (R)">
+          <span class="dock-ico">↺</span>
+          <span>Replay</span>
+        </button>
+        <button id="btn-playpause" class="dock-btn" title="Pause / Resume (Space)">
+          <span id="playpause-ico" class="dock-ico">⏸</span>
+          <span id="playpause-lbl">Pause</span>
+        </button>
+        <button id="btn-split" class="dock-btn" title="Toggle Split Code View">
+          <span class="dock-ico">◧</span>
+          <span id="split-lbl">Split Code</span>
+        </button>
+        <button id="btn-story" class="dock-btn" title="Edit Artwork, Story, Speakers & Song">
+          <span class="dock-ico">✦</span>
+          <span>Edit Story</span>
+        </button>
+        <button id="btn-export-modal" class="dock-btn accent" title="View & Download Python Code">
+          <span class="dock-ico">&lt;/&gt;</span>
+          <span id="dock-py-name">love_heart.py</span>
+        </button>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Hidden YouTube Audio Player (Ruposh OST - starts at 1:27 "Teri nazron ke sadke") + Local MP3 Element -->
+  <div id="yt-audio-host" class="yt-hidden" aria-hidden="true">
+    <div id="yt-player"></div>
+  </div>
+  <audio id="bg-audio" preload="auto"></audio>
+
+  <!-- EDIT YOUR STORY MODAL -->
+  <div id="story-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="story-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="story-modal-title">Edit Your Story</h2>
+          <p class="modal-subtitle">Customize artwork, both speaker names, dialogue, side poetry, and song clip — saved automatically.</p>
+        </div>
+        <button id="btn-close-story" class="icon-close" aria-label="Close">×</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Artwork Selection (3 Artworks: Rose, Butterfly, Heart) -->
+        <div class="field-group">
+          <label class="field-label">Artwork</label>
+          <div class="choice-grid cols-3" id="shape-choices">
+            <button type="button" class="choice-btn active" data-shape="heart">
+              <strong>❤ Velvet Heart</strong>
+              <span>3D glowing heart</span>
+            </button>
+            <button type="button" class="choice-btn" data-shape="rose">
+              <strong>🌹 Velvet Rose</strong>
+              <span>Realistic petals + text</span>
+            </button>
+            <button type="button" class="choice-btn" data-shape="butterfly">
+              <strong>🦋 Butterfly</strong>
+              <span>Iridescent wings + text</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Heart Style (shown when Heart is selected) -->
+        <div class="field-group hidden" id="heart-style-group">
+          <label class="field-label">Heart Visual Style</label>
+          <div class="choice-grid cols-3" id="style-choices">
+            <button type="button" class="choice-btn active" data-style="velvet">
+              <strong>💎 3D Velvet</strong>
+              <span>Sculpted ruby glow</span>
+            </button>
+            <button type="button" class="choice-btn" data-style="poetry">
+              <strong>Shayari / Song</strong>
+              <span>Teri Nazron words</span>
+            </button>
+            <button type="button" class="choice-btn" data-style="languages">
+              <strong>20 Languages</strong>
+              <span>Word-by-word</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Color Palette -->
+        <div class="field-group">
+          <label class="field-label">Color Palette</label>
+          <div class="choice-grid cols-5" id="theme-choices">
+            <button type="button" class="theme-chip active" data-theme="crimson">
+              <span class="swatch" style="background:#c8163e"></span>Velvet Red
+            </button>
+            <button type="button" class="theme-chip" data-theme="rose">
+              <span class="swatch" style="background:#e86a9c"></span>Blush Rose
+            </button>
+            <button type="button" class="theme-chip" data-theme="amethyst">
+              <span class="swatch" style="background:#8b4ce6"></span>Royal Violet
+            </button>
+            <button type="button" class="theme-chip" data-theme="ember">
+              <span class="swatch" style="background:#e05a2b"></span>Sunset Amber
+            </button>
+            <button type="button" class="theme-chip" data-theme="gold">
+              <span class="swatch" style="background:#d9a441"></span>Champagne
+            </button>
+          </div>
+        </div>
+
+        <!-- Romantic Script Presets -->
+        <div class="field-group">
+          <label class="field-label">Story Preset</label>
+          <div class="choice-grid cols-3" id="preset-choices">
+            <button type="button" class="choice-btn active" data-preset="nazron">
+              <strong>Teri Nazron</strong>
+              <span>Ruposh OST vibe</span>
+            </button>
+            <button type="button" class="choice-btn" data-preset="latenight">
+              <strong>Late Night</strong>
+              <span>Soft &amp; heartfelt</span>
+            </button>
+            <button type="button" class="choice-btn" data-preset="forever">
+              <strong>Quiet Forever</strong>
+              <span>Poetic promise</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dedication Name & Both Speaker Names -->
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label" for="inp-partner">Their Name (Dedication)</label>
+            <input id="inp-partner" type="text" class="text-input" value="You" placeholder="e.g. You" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inp-speaker-a">Speaker 1 Name</label>
+            <input id="inp-speaker-a" type="text" class="text-input" value="SHE" placeholder="e.g. SHE" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inp-speaker-b">Speaker 2 Name</label>
+            <input id="inp-speaker-b" type="text" class="text-input" value="ME" placeholder="e.g. ME" />
+          </div>
+        </div>
+
+        <!-- Act I Dialogue Lines -->
+        <div class="field-group">
+          <label class="field-label" for="inp-dialogue">Intro Conversation (use <code>Speaker: message</code> — Speaker 1 &amp; 2 auto-sync)</label>
+          <textarea id="inp-dialogue" class="text-area" rows="4"></textarea>
+        </div>
+
+        <!-- Side Poetry Lines beside Rose & Butterfly -->
+        <div class="field-group">
+          <label class="field-label" for="inp-side-poem">Text Beside Rose &amp; Butterfly (one line per verse)</label>
+          <textarea id="inp-side-poem" class="text-area" rows="4"></textarea>
+        </div>
+
+        <!-- Final Closing Quote -->
+        <div class="field-group">
+          <label class="field-label" for="inp-closing-quote">Closing Line (Act III)</label>
+          <input id="inp-closing-quote" type="text" class="text-input" value="teri nazron ke sadke, main jaan waar dunga." />
+        </div>
+
+        <!-- Song Clip Settings -->
+        <div class="field-group">
+          <label class="field-label">Song Clip — “Teri Nazron Ke Sadke Main Jaan Waar Dunga” (Trimmed Loop)</label>
+          <div class="song-box">
+            <div class="song-info">
+              <span id="song-status-text">Ruposh OST (YouTube) — starts at 1:53 (“Teri nazron ke sadke...”) for 37s</span>
+            </div>
+            <div class="song-trim-row">
+              <label class="trim-field">
+                <span>Start (sec)</span>
+                <input id="inp-song-start" type="number" min="0" max="300" value="113" class="num-input" />
+              </label>
+              <label class="trim-field">
+                <span>Clip (sec)</span>
+                <input id="inp-song-dur" type="number" min="10" max="120" value="37" class="num-input" />
+              </label>
+              <label class="upload-btn">
+                🎵 Upload MP3
+                <input id="inp-audio-file" type="file" accept="audio/*" hidden />
+              </label>
+              <button type="button" id="btn-reset-audio" class="mini-btn">Use Ruposh OST</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-reset-story" class="btn-secondary">Reset Defaults</button>
+        <button type="button" id="btn-cancel-story" class="btn-secondary">Cancel</button>
+        <button type="button" id="btn-save-story" class="btn-primary">Save &amp; Play From Scratch</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPORT PYTHON MODAL -->
+  <div id="code-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="code-modal-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="code-modal-title">love_rose.py — Standalone Python Script</h2>
+          <p class="modal-subtitle">Pure Python 3 script synced with your custom artwork &amp; story.</p>
+        </div>
+        <button id="btn-close-code" class="icon-close" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <pre id="modal-code-content" class="code-modal-pre"></pre>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-copy-py" class="btn-secondary">Copy Code</button>
+        <button type="button" id="btn-download-py" class="btn-primary">Download .py</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
