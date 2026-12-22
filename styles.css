@@ -409,6 +409,50 @@ body {
   background: rgba(255, 255, 255, 0.06);
 }
 
+/* Interactive "touch to bloom" prompt over the glowing closed rosebud */
+.bloom-prompt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 12;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bloom-ring {
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 160, 195, 0.32);
+  box-shadow: 0 0 36px var(--accent-glow), inset 0 0 24px rgba(255, 80, 130, 0.14);
+  animation: bloomPulse 2.4s ease-in-out infinite;
+  margin-bottom: 22px;
+}
+
+@keyframes bloomPulse {
+  0%, 100% { transform: scale(0.94); opacity: 0.55; }
+  50% { transform: scale(1.10); opacity: 1; }
+}
+
+.bloom-label {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(18px, 2.5vw, 24px);
+  letter-spacing: 0.06em;
+  color: #fff2f8;
+  text-shadow: 0 0 22px var(--accent-glow);
+  animation: bloomFadeText 2.4s ease-in-out infinite;
+}
+
+@keyframes bloomFadeText {
+  0%, 100% { opacity: 0.62; }
+  50% { opacity: 1; }
+}
+
 /* Act II / III Bottom Caption */
 .caption-overlay {
   position: absolute;

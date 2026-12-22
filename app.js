@@ -12,8 +12,8 @@
   "use strict";
 
   const YT_VIDEO_ID = "FAb39v8bkAg"; // Ruposh OST - Teri Nazron Ke Sadke (Wajhi Farooki)
-  const STORAGE_KEY = "romantic_cinema_story_v17";
-  try { localStorage.removeItem("romantic_cinema_story_v16"); } catch (_) {}
+  const STORAGE_KEY = "romantic_cinema_story_v19";
+  try { localStorage.removeItem("romantic_cinema_story_v18"); } catch (_) {}
 
   // --------------------------------------------------------------------------
   // Palettes, Presets & Phrase Banks
@@ -193,10 +193,12 @@
       speakerB: "ME",
       partner: "You",
       lines: [
-        "SHE: why are you still awake at 1 AM?",
-        "ME: painting a rose that never fades, only for {partner}...",
-        "SHE: just for me?",
-        "ME: every petal holds a quiet piece of my heart.",
+        "SHE: tell me honestly… what am I to you?",
+        "ME: the quiet peace my heart searched for its whole life.",
+        "SHE: even on the darkest nights?",
+        "ME: especially then — one glance from you lights up my whole world.",
+        "SHE: you really mean that?",
+        "ME: I kept a rose that never fades, just for {partner}… touch it gently, and listen.",
       ],
       sidePoem: [
         "In a quiet room at midnight,",
@@ -356,6 +358,7 @@
 
   const phaseLabel = document.getElementById("phase-label");
   const act1Overlay = document.getElementById("act1-overlay");
+  const bloomPrompt = document.getElementById("bloom-prompt");
   const dialogueSpeakerEl = document.getElementById("dialogue-speaker");
   const dialogueTextEl = document.getElementById("dialogue-text");
   const captionOverlay = document.getElementById("caption-overlay");
@@ -467,12 +470,14 @@
         events: {
           onReady: () => {
             ytReady = true;
-            // Pre-cue silently during Act I; only start playing once Act II (Rose) begins!
+            // Request lowest video quality ("small") so audio loads fast with minimal bandwidth on mobile
+            if (ytPlayer.setPlaybackQuality) ytPlayer.setPlaybackQuality("small");
             if (ytPlayer.cueVideoById) {
               ytPlayer.cueVideoById({
                 videoId: YT_VIDEO_ID,
                 startSeconds: state.songStart,
                 endSeconds: state.songStart + state.songDuration,
+                suggestedQuality: "small",
               });
             }
             if (state.act >= 2 && state.musicOn && state.audioMode === "youtube") {
@@ -483,10 +488,18 @@
           onStateChange: (ev) => {
             if (ev.data === 1) {
               ytActuallyPlaying = true;
+              if (ytPlayer.setPlaybackQuality) ytPlayer.setPlaybackQuality("small");
               updateAudioUI();
             } else if (ev.data === 2 || ev.data === -1) {
               ytActuallyPlaying = false;
               updateAudioUI();
+            } else if (ev.data === 3 && state.musicOn && state.act >= 2) {
+              // Buffering on slow network: keep playback requested so it resumes automatically
+              setTimeout(() => {
+                if (state.musicOn && state.act >= 2 && ytReady && ytPlayer && !ytActuallyPlaying) {
+                  ytPlayer.playVideo();
+                }
+              }, 1200);
             }
             if (ev.data === 0 && state.musicOn && state.audioMode === "youtube") {
               playTrimmedYouTube(false);
@@ -515,6 +528,7 @@
         videoId: YT_VIDEO_ID,
         startSeconds: state.songStart,
         endSeconds: state.songStart + state.songDuration,
+        suggestedQuality: "small",
       });
     } else {
       ytPlayer.seekTo(state.songStart, true);
@@ -605,6 +619,7 @@
     updateAudioUI();
   }
 
+  // Load YouTube player immediately so audio pre-buffers during Act I before the Rose appears
   loadYouTubeAPI();
 
   // Mobile-friendly autoplay unlock: only unlocks audio once Act II (Rose/Artwork) has started
@@ -1647,6 +1662,81 @@
     ctx.restore();
   }
 
+  // Softly breathing closed velvet rosebud shown during "touch to bloom" stage
+  function drawClosedRosebud(theme) {
+    const cx = W * 0.50;
+    const cy = H * 0.455;
+    const s = Math.min(W * 0.22, H * 0.18);
+    const breathe = 1.0 + 0.045 * Math.sin(state.elapsed * 2.4);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(breathe, breathe);
+
+    // Warm crimson spotlight halo behind bud
+    const halo = ctx.createRadialGradient(0, 0, s * 0.08, 0, 0, s * 1.4);
+    halo.addColorStop(0, rgbStr(theme.petalLight, 0.34));
+    halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 1.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Short delicate green stem & calyx cradling the bud
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.28);
+    ctx.quadraticCurveTo(-s * 0.05, s * 0.68, -s * 0.02, s * 1.02);
+    ctx.strokeStyle = "#2b6e44";
+    ctx.lineWidth = Math.max(3, s * 0.06);
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    // Two small calyx sepals hugging the closed bud
+    for (const dir of [-1, 1]) {
+      ctx.save();
+      ctx.rotate(dir * 0.42);
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.34);
+      ctx.quadraticCurveTo(dir * s * 0.24, s * 0.12, dir * s * 0.12, -s * 0.18);
+      ctx.quadraticCurveTo(0, s * 0.14, 0, s * 0.34);
+      ctx.fillStyle = "#1d5232";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 5 tightly wrapped velvet petals forming a closed rosebud
+    const budPetals = [
+      { ang: -0.35, w: 0.42, h: 0.66, dark: 0.35 },
+      { ang: 0.35,  w: 0.42, h: 0.66, dark: 0.35 },
+      { ang: -0.15, w: 0.36, h: 0.72, dark: 0.15 },
+      { ang: 0.15,  w: 0.36, h: 0.72, dark: 0.15 },
+      { ang: 0.0,   w: 0.30, h: 0.76, dark: 0.0 },
+    ];
+    for (const bp of budPetals) {
+      ctx.save();
+      ctx.rotate(bp.ang);
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.30);
+      ctx.bezierCurveTo(-s * bp.w, s * 0.10, -s * bp.w * 0.85, -s * bp.h * 0.65, 0, -s * bp.h);
+      ctx.bezierCurveTo(s * bp.w * 0.85, -s * bp.h * 0.65, s * bp.w, s * 0.10, 0, s * 0.30);
+      ctx.closePath();
+
+      const grad = ctx.createRadialGradient(0, s * 0.18, s * 0.04, 0, -s * 0.38, s * 0.95);
+      grad.addColorStop(0, rgbStr(theme.petalDark, 0.98));
+      grad.addColorStop(0.5, rgbStr(mixRgb(theme.petalMid, theme.petalDark, bp.dark), 0.98));
+      grad.addColorStop(0.9, rgbStr(theme.petalLight, 0.98));
+      grad.addColorStop(1, rgbStr(theme.petalRim, 0.92));
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = rgbStr(theme.petalRim, 0.38);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
   // --------------------------------------------------------------------------
   // Live Synced Python Code Generator
   // --------------------------------------------------------------------------
@@ -1717,11 +1807,12 @@ if __name__ == "__main__":
     const meta = SHAPE_META[state.shape];
 
     if (actNum === 1) {
-      phaseLabel.textContent = `conversation — ${meta.file}`;
+      phaseLabel.textContent = `a quiet note · for ${(state.partner || "you").toLowerCase()}`;
       act1Overlay.classList.remove("hidden");
+      if (bloomPrompt) bloomPrompt.classList.add("hidden");
       captionOverlay.classList.add("hidden");
       sidePoemOverlay.classList.add("hidden");
-      // Keep song silent during Act I opening dialogue; it starts when the Rose appears in Act II
+      // Keep song silent during Act I opening dialogue; it starts when they touch to bloom!
       bgAudio.pause();
       if (ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
       ytActuallyPlaying = false;
@@ -1729,10 +1820,18 @@ if __name__ == "__main__":
       terminalLog.innerHTML = "";
       logTerminal(`$ python3 ${meta.file} --artwork ${state.shape} --palette ${state.theme}`, "t-accent");
       logTerminal(`→ Act I: ${state.speakerA} & ${state.speakerB} dialogue...`);
+    } else if (actNum === 1.5) {
+      phaseLabel.textContent = `waiting for your touch`;
+      act1Overlay.classList.add("hidden");
+      captionOverlay.classList.add("hidden");
+      sidePoemOverlay.classList.add("hidden");
+      if (bloomPrompt) bloomPrompt.classList.remove("hidden");
+      updateAudioUI();
     } else if (actNum === 2) {
       phaseLabel.textContent = `${meta.verb} — for ${(state.partner || "you").toLowerCase()}`;
       act1Overlay.classList.add("hidden");
-      // Start the song right when the Rose / Artwork appears in Act II!
+      if (bloomPrompt) bloomPrompt.classList.add("hidden");
+      // Start the song right when they touch to bloom (synchronous inside touch gesture!)
       if (state.musicOn) {
         if (state.audioMode === "local" && state.customAudioUrl) {
           bgAudio.currentTime = state.songStart;
@@ -1869,11 +1968,11 @@ if __name__ == "__main__":
 
     if (state.act === 1) {
       const actTime = Math.max(0, state.elapsed - state.actStartTime);
-      const lineDur = 2.8;
+      const lineDur = 3.2;
       const lines = state.dialogue.length ? state.dialogue : [`${state.speakerB}: teri nazron ke sadke, main jaan waar dunga.`];
       const idx = Math.max(0, Math.floor(actTime / lineDur));
       if (idx >= lines.length) {
-        startAct(2);
+        startAct(1.5);
         return;
       }
       const raw = formatQuote(lines[idx] || "");
@@ -1884,6 +1983,11 @@ if __name__ == "__main__":
       const chars = Math.min(msg.length, Math.floor((localT / 1.45) * msg.length) + 1);
       dialogueSpeakerEl.textContent = speaker;
       dialogueTextEl.textContent = `“${msg.slice(0, chars)}”`;
+      return;
+    }
+
+    if (state.act === 1.5) {
+      drawClosedRosebud(theme);
       return;
     }
 
@@ -2140,7 +2244,12 @@ if __name__ == "__main__":
   });
 
   btnSound.addEventListener("click", toggleMusic);
-  btnSkipIntro.addEventListener("click", () => startAct(2));
+  btnSkipIntro.addEventListener("click", () => startAct(1.5));
+  if (bloomPrompt) {
+    bloomPrompt.addEventListener("click", () => {
+      if (state.act === 1.5) startAct(2);
+    });
+  }
   btnReplay.addEventListener("click", replayFromScratch);
 
   btnPlayPause.addEventListener("click", () => {
