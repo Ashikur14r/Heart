@@ -12,8 +12,8 @@
   "use strict";
 
   const YT_VIDEO_ID = "FAb39v8bkAg"; // Ruposh OST - Teri Nazron Ke Sadke (Wajhi Farooki)
-  const STORAGE_KEY = "romantic_cinema_story_v19";
-  try { localStorage.removeItem("romantic_cinema_story_v18"); } catch (_) {}
+  const STORAGE_KEY = "romantic_cinema_story_v21";
+  try { localStorage.removeItem("romantic_cinema_story_v20"); } catch (_) {}
 
   // --------------------------------------------------------------------------
   // Palettes, Presets & Phrase Banks
@@ -153,11 +153,11 @@
   // Can also be millisecond-synced live via Edit Story -> "⏱ Tap-to-Sync Words"
   const DEFAULT_SYNCED_LYRICS = [
     {
-      at: 0.0,
+      at: 0.75,
       text: "Teri nazron ke sadke, yeh jaan vaar doonga",
       words: [
-        [0.0, "Teri"], [0.6, "nazron"], [1.2, "ke"], [1.7, "sadke,"],
-        [2.7, "yeh"], [3.3, "jaan"], [4.1, "vaar"], [4.9, "doonga"],
+        [0.75, "Teri"], [1.3, "nazron"], [1.85, "ke"], [2.3, "sadke,"],
+        [3.15, "yeh"], [3.7, "jaan"], [4.4, "vaar"], [5.1, "doonga"],
       ],
     },
     {
@@ -285,7 +285,7 @@
       butterflyPoem: p.butterflyPoem.slice(),
       act2Quote: p.act2Quote,
       act3Quote: p.act3Quote,
-      songStart: 113, // 1:53 in Ruposh OST ("Teri nazron ke sadke, yeh jaan vaar doonga")
+      songStart: 115, // 1:55 in Ruposh OST (right where the vocal "Teri nazron ke sadke" begins)
       songDuration: 26, // 26-second synced 4-line chorus loop
       customLyrics: null,
     };
@@ -709,10 +709,10 @@
       sidePoemKicker.textContent = "♪ TERI NAZRON KE SADKE";
       sidePoemSign.textContent = "";
       sidePoemSign.classList.remove("visible");
-      SYNCED_LYRICS.forEach((item, idx) => {
+      SYNCED_LYRICS.forEach(() => {
         const div = document.createElement("div");
-        div.className = "side-poem-line" + (idx === 0 ? " highlight" : "");
-        div.textContent = item.text;
+        div.className = "side-poem-line";
+        div.textContent = "";
         sidePoemLinesEl.appendChild(div);
         sideLineEls.push(div);
       });
@@ -1880,9 +1880,12 @@ if __name__ == "__main__":
   function getSongRelativeSeconds() {
     if (state.musicOn) {
       if (state.audioMode === "youtube") {
-        // Hold lyrics until YouTube audio is genuinely playing (never drift ahead while buffering!)
+        // Hold lyrics until YouTube is genuinely playing AND seeked past songStart
         if (!ytReady || !ytActuallyPlaying || !ytPlayer || !ytPlayer.getCurrentTime) return -1;
-        return ytPlayer.getCurrentTime() - state.songStart;
+        if (ytPlayer.getPlayerState && ytPlayer.getPlayerState() !== 1) return -1;
+        const cur = ytPlayer.getCurrentTime();
+        if (cur < state.songStart - 0.15) return -1;
+        return cur - state.songStart;
       }
       if (state.audioMode === "local") {
         if (bgAudio.paused) return -1;
