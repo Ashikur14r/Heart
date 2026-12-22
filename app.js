@@ -12,8 +12,8 @@
   "use strict";
 
   const YT_VIDEO_ID = "FAb39v8bkAg"; // Ruposh OST - Teri Nazron Ke Sadke (Wajhi Farooki)
-  const STORAGE_KEY = "romantic_cinema_story_v9";
-  try { localStorage.removeItem("romantic_cinema_story_v8"); } catch (_) {}
+  const STORAGE_KEY = "romantic_cinema_story_v11";
+  try { localStorage.removeItem("romantic_cinema_story_v10"); } catch (_) {}
 
   // --------------------------------------------------------------------------
   // Palettes, Presets & Phrase Banks
@@ -126,7 +126,7 @@
     butterfly: { label: "Butterfly", icon: "🦋", file: "love_butterfly.py", verb: "painting iridescent butterfly" },
     heart: { label: "Velvet Heart", icon: "❤", file: "love_heart.py", verb: "sculpting velvet heart" },
   };
-  const SHAPE_ORDER = ["heart", "rose", "butterfly"];
+  const SHAPE_ORDER = ["rose", "heart", "butterfly"];
 
   const VELVET_LOVE_WORDS = [
     "My Sunshine", "My Love", "Jaan", "Sweetheart", "Meri Duniya",
@@ -156,7 +156,7 @@
       partner: "You",
       lines: [
         "SHE: why are you still awake at 1 AM?",
-        "ME: building a heart that beats only for {partner}...",
+        "ME: painting a rose that never fades, only for {partner}...",
         "SHE: just for me?",
         "ME: teri nazron ke sadke, main jaan waar dunga.",
       ],
@@ -233,7 +233,7 @@
   function makeDefaultState() {
     const p = SCRIPT_PRESETS.nazron;
     return {
-      shape: "heart",
+      shape: "rose",
       style: "velvet",
       theme: "crimson",
       preset: "nazron",
@@ -376,13 +376,14 @@
   const btnDownloadPy = document.getElementById("btn-download-py");
 
   // --------------------------------------------------------------------------
-  // Trimmed Song Audio Engine — Ruposh OST starting at 1:27 (87s) for 42s
+  // Trimmed Song Audio Engine — Ruposh OST starting at 1:53 (113s) for 37s
+  // Mobile-ready: playsinline=1, in-viewport 2x2px host, pre-cued, synchronous tap unlock
   // --------------------------------------------------------------------------
   let ytPlayer = null;
   let ytReady = false;
   let ytApiRequested = false;
   let pendingPlayYT = true;
-  let ytStartedOnce = false;
+  let ytActuallyPlaying = false;
 
   function fmtSec(sec) {
     const s = Math.max(0, Math.floor(sec));
@@ -395,30 +396,49 @@
     if (ytApiRequested) return;
     ytApiRequested = true;
     window.onYouTubeIframeAPIReady = () => {
+      const origin = window.location.protocol.startsWith("http") ? window.location.origin : undefined;
       ytPlayer = new window.YT.Player("yt-player", {
-        height: "1",
-        width: "1",
+        height: "2",
+        width: "2",
         videoId: YT_VIDEO_ID,
         playerVars: {
           autoplay: 0,
           controls: 0,
+          playsinline: 1,
+          enablejsapi: 1,
           start: state.songStart,
           rel: 0,
           modestbranding: 1,
+          ...(origin ? { origin } : {}),
         },
         events: {
           onReady: () => {
             ytReady = true;
+            if (ytPlayer.cueVideoById) {
+              ytPlayer.cueVideoById({
+                videoId: YT_VIDEO_ID,
+                startSeconds: state.songStart,
+                endSeconds: state.songStart + state.songDuration,
+              });
+            }
             if (pendingPlayYT && state.musicOn && state.audioMode === "youtube") {
               pendingPlayYT = false;
-              playTrimmedYouTube();
+              ytPlayer.unMute();
+              ytPlayer.setVolume(85);
+              ytPlayer.playVideo();
             }
+            updateAudioUI();
           },
           onStateChange: (ev) => {
-            if (ev.data === 1) ytStartedOnce = true;
-            // If video ends while playing, loop back to chorus start
+            if (ev.data === 1) {
+              ytActuallyPlaying = true;
+              updateAudioUI();
+            } else if (ev.data === 2 || ev.data === -1) {
+              ytActuallyPlaying = false;
+              updateAudioUI();
+            }
             if (ev.data === 0 && state.musicOn && state.audioMode === "youtube") {
-              playTrimmedYouTube();
+              playTrimmedYouTube(false);
             }
           },
         },
@@ -430,9 +450,18 @@
     document.head.appendChild(tag);
   }
 
-  function playTrimmedYouTube() {
+  function playTrimmedYouTube(syncOnly = false) {
     if (!ytReady || !ytPlayer) return;
+    ytPlayer.unMute();
     ytPlayer.setVolume(85);
+    if (syncOnly) {
+      ytPlayer.playVideo();
+      const cur = ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : 0;
+      if (cur < state.songStart - 2 || cur >= state.songStart + state.songDuration) {
+        ytPlayer.seekTo(state.songStart, true);
+      }
+      return;
+    }
     if (ytPlayer.loadVideoById) {
       ytPlayer.loadVideoById({
         videoId: YT_VIDEO_ID,
@@ -449,9 +478,9 @@
   setInterval(() => {
     if (!state.musicOn) return;
     const endSec = state.songStart + state.songDuration;
-    if (state.audioMode === "youtube" && ytReady && ytPlayer && ytPlayer.getCurrentTime) {
+    if (state.audioMode === "youtube" && ytReady && ytActuallyPlaying && ytPlayer && ytPlayer.getCurrentTime) {
       const cur = ytPlayer.getCurrentTime();
-      if (cur < state.songStart - 1 || cur >= endSec) {
+      if (cur < state.songStart - 1.5 || cur >= endSec) {
         ytPlayer.seekTo(state.songStart, true);
       }
     } else if (state.audioMode === "local" && !bgAudio.paused) {
@@ -463,24 +492,43 @@
 
   function updateAudioUI() {
     const startLbl = fmtSec(state.songStart);
-    if (state.musicOn) {
+    const localPlaying = state.audioMode === "local" && !bgAudio.paused;
+    const isActuallyPlaying = state.audioMode === "local" ? localPlaying : ytActuallyPlaying;
+
+    if (state.musicOn && isActuallyPlaying) {
       btnSound.classList.add("active");
       soundIcon.textContent = "🔊";
       soundLabel.textContent =
         state.audioMode === "local" && state.customAudioName
-          ? `${state.customAudioName.slice(0, 18)} (${startLbl})`
+          ? `${state.customAudioName.slice(0, 16)} (${startLbl})`
           : `Playing: Teri Nazron (${startLbl})`;
+    } else if (state.musicOn && !isActuallyPlaying) {
+      btnSound.classList.add("active");
+      soundIcon.textContent = "🎵";
+      soundLabel.textContent = `Tap for Song (${startLbl})`;
     } else {
       btnSound.classList.remove("active");
-      soundIcon.textContent = "🎵";
+      soundIcon.textContent = "🔇";
       soundLabel.textContent =
         state.audioMode === "local" && state.customAudioName
-          ? `Play: ${state.customAudioName.slice(0, 16)}`
-          : "Play: Teri Nazron Ke Sadke";
+          ? `Play: ${state.customAudioName.slice(0, 14)}`
+          : "Play: Teri Nazron";
     }
   }
 
   function toggleMusic() {
+    const isActuallyPlaying = state.audioMode === "local" ? !bgAudio.paused : ytActuallyPlaying;
+    if (state.musicOn && !isActuallyPlaying) {
+      if (state.audioMode === "local" && state.customAudioUrl) {
+        bgAudio.currentTime = state.songStart;
+        bgAudio.play().catch(() => {});
+      } else if (ytReady && ytPlayer) {
+        playTrimmedYouTube(true);
+      }
+      updateAudioUI();
+      return;
+    }
+
     state.musicOn = !state.musicOn;
     if (state.musicOn) {
       if (state.audioMode === "local" && state.customAudioUrl) {
@@ -492,27 +540,15 @@
         if (!ytApiRequested) {
           pendingPlayYT = true;
           loadYouTubeAPI();
-
-  // If browser autoplay policy blocks initial audio, start seamlessly on first user gesture anywhere
-  function unlockAutoplayOnce() {
-    if (!state.musicOn || ytStartedOnce) return;
-    if (state.audioMode === "youtube" && ytReady && ytPlayer) {
-      playTrimmedYouTube();
-    } else if (state.audioMode === "local" && state.customAudioUrl && bgAudio.paused) {
-      bgAudio.currentTime = state.songStart;
-      bgAudio.play().catch(() => {});
-    }
-  }
-  window.addEventListener("pointerdown", unlockAutoplayOnce, { passive: true });
-  window.addEventListener("keydown", unlockAutoplayOnce, { passive: true });
         } else if (ytReady && ytPlayer) {
-          playTrimmedYouTube();
+          playTrimmedYouTube(true);
         } else {
           pendingPlayYT = true;
         }
       }
     } else {
       pendingPlayYT = false;
+      ytActuallyPlaying = false;
       bgAudio.pause();
       if (ytReady && ytPlayer && ytPlayer.pauseVideo) {
         ytPlayer.pauseVideo();
@@ -523,17 +559,19 @@
 
   loadYouTubeAPI();
 
-  // If browser autoplay policy blocks initial audio, start seamlessly on first user gesture anywhere
-  function unlockAutoplayOnce() {
-    if (!state.musicOn || ytStartedOnce) return;
-    if (state.audioMode === "youtube" && ytReady && ytPlayer) {
-      playTrimmedYouTube();
+  // Mobile-friendly autoplay unlock: first tap/click anywhere starts audio synchronously
+  function unlockAutoplayOnce(e) {
+    if (!state.musicOn) return;
+    if (e && e.target && btnSound.contains(e.target)) return;
+    if (state.audioMode === "youtube" && !ytActuallyPlaying && ytReady && ytPlayer) {
+      playTrimmedYouTube(true);
     } else if (state.audioMode === "local" && state.customAudioUrl && bgAudio.paused) {
       bgAudio.currentTime = state.songStart;
       bgAudio.play().catch(() => {});
     }
   }
-  window.addEventListener("pointerdown", unlockAutoplayOnce, { passive: true });
+  window.addEventListener("touchend", unlockAutoplayOnce, { passive: true });
+  window.addEventListener("click", unlockAutoplayOnce, { passive: true });
   window.addEventListener("keydown", unlockAutoplayOnce, { passive: true });
 
   // --------------------------------------------------------------------------
@@ -574,11 +612,13 @@
   }
 
   function getStageCenter() {
-    // Shift Rose & Butterfly gracefully left-of-center on desktop so side poetry has clean breathing room
+    // Shift Rose & Butterfly gracefully left-of-center on desktop, or upper-center on mobile portrait
     const wide = W >= 760;
     const cx = hasSidePoem() && wide ? W * 0.275 : W * 0.50;
     const cy = hasSidePoem() && !wide ? H * 0.34 : H * 0.455;
-    const size = hasSidePoem() && wide ? Math.min(W * 0.205, H * 0.29) : Math.min(W * 0.36, H * 0.32);
+    const size = hasSidePoem()
+      ? (wide ? Math.min(W * 0.205, H * 0.29) : Math.min(W * 0.31, H * 0.19))
+      : Math.min(W * 0.36, H * 0.32);
     return { cx, cy, size };
   }
 
