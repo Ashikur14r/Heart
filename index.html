@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>love_rose.py — Built From Scratch</title>
+  <title>For You — A Velvet Rose</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="theme-crimson">
@@ -67,8 +67,8 @@
       <!-- Act II / III Bottom Poetic Caption -->
       <section id="caption-overlay" class="caption-overlay hidden">
         <div id="caption-speaker" class="caption-speaker">ME</div>
-        <div id="caption-quote" class="caption-quote">“teri nazron ke sadke, main jaan waar dunga.”</div>
-        <div id="caption-sub" class="caption-sub">HANDCRAFTED FROM SCRATCH · BUILT FOR YOU</div>
+        <div id="caption-quote" class="caption-quote">“every petal holds a quiet piece of my heart.”</div>
+        <div id="caption-sub" class="caption-sub">EVERY PETAL · MADE ONLY FOR YOU</div>
       </section>
 
       <!-- Floating Bottom Control Dock -->
@@ -225,7 +225,7 @@
         <!-- Final Closing Quote -->
         <div class="field-group">
           <label class="field-label" for="inp-closing-quote">Closing Line (Act III)</label>
-          <input id="inp-closing-quote" type="text" class="text-input" value="teri nazron ke sadke, main jaan waar dunga." />
+          <input id="inp-closing-quote" type="text" class="text-input" value="every petal holds a quiet piece of my heart." />
         </div>
 
         <!-- Song Clip Settings -->
@@ -249,6 +249,7 @@
                 <input id="inp-audio-file" type="file" accept="audio/*" hidden />
               </label>
               <button type="button" id="btn-reset-audio" class="mini-btn">Use Ruposh OST</button>
+              <button type="button" id="btn-open-sync" class="mini-btn">⏱ Tap-to-Sync Words</button>
             </div>
           </div>
         </div>
@@ -258,6 +259,32 @@
         <button type="button" id="btn-reset-story" class="btn-secondary">Reset Defaults</button>
         <button type="button" id="btn-cancel-story" class="btn-secondary">Cancel</button>
         <button type="button" id="btn-save-story" class="btn-primary">Save &amp; Play From Scratch</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAP-TO-SYNC WORD TIMING RECORDER MODAL -->
+  <div id="sync-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="sync-modal-title">⏱ Tap-to-Sync Exact Word Timing</h2>
+          <p class="modal-subtitle">Listen to the song and press <strong>Spacebar</strong> (or tap the pink button) the exact moment each word is sung.</p>
+        </div>
+        <button id="btn-close-sync" class="icon-close" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" style="align-items:center; text-align:center; gap:14px;">
+        <div id="sync-progress" class="field-label">WORD 0 / 33</div>
+        <div id="sync-current-word" class="sync-word-display">Ready</div>
+        <div id="sync-next-word" class="modal-subtitle">Click Start, then tap Spacebar on every word as you hear it</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+          <button type="button" id="btn-sync-start" class="btn-primary">▶ Start Song &amp; Record</button>
+          <button type="button" id="btn-sync-tap" class="btn-secondary" disabled>Tap Word (Space)</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-sync-copy" class="btn-secondary hidden">Copy Timings JSON</button>
+        <button type="button" id="btn-sync-apply" class="btn-primary hidden">Save Exact Sync</button>
       </div>
     </div>
   </div>

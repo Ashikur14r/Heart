@@ -12,8 +12,8 @@
   "use strict";
 
   const YT_VIDEO_ID = "FAb39v8bkAg"; // Ruposh OST - Teri Nazron Ke Sadke (Wajhi Farooki)
-  const STORAGE_KEY = "romantic_cinema_story_v11";
-  try { localStorage.removeItem("romantic_cinema_story_v10"); } catch (_) {}
+  const STORAGE_KEY = "romantic_cinema_story_v17";
+  try { localStorage.removeItem("romantic_cinema_story_v16"); } catch (_) {}
 
   // --------------------------------------------------------------------------
   // Palettes, Presets & Phrase Banks
@@ -149,6 +149,44 @@
     "Meri jaan", "Hamesha", "Bas tum", "Teri muskaan", "Sukoon ho tum",
   ];
 
+  // Exact 4-line Ruposh OST chorus (.lrc cadence: 6.0s / 5.5s / 6.0s / 6.5s)
+  // Can also be millisecond-synced live via Edit Story -> "⏱ Tap-to-Sync Words"
+  const DEFAULT_SYNCED_LYRICS = [
+    {
+      at: 0.0,
+      text: "Teri nazron ke sadke, yeh jaan vaar doonga",
+      words: [
+        [0.0, "Teri"], [0.6, "nazron"], [1.2, "ke"], [1.7, "sadke,"],
+        [2.7, "yeh"], [3.3, "jaan"], [4.1, "vaar"], [4.9, "doonga"],
+      ],
+    },
+    {
+      at: 6.0,
+      text: "Tu jo keh de toh apna jahan vaar doonga",
+      words: [
+        [6.0, "Tu"], [6.5, "jo"], [7.0, "keh"], [7.5, "de"], [8.0, "toh"],
+        [8.7, "apna"], [9.4, "jahan"], [10.1, "vaar"], [10.8, "doonga"],
+      ],
+    },
+    {
+      at: 11.5,
+      text: "Maine maula se teri meri duniya hai maangi",
+      words: [
+        [11.5, "Maine"], [12.2, "maula"], [12.9, "se"], [13.5, "teri"],
+        [14.2, "meri"], [14.9, "duniya"], [15.7, "hai"], [16.3, "maangi"],
+      ],
+    },
+    {
+      at: 17.5,
+      text: "Woh jo likh de toh usko hi haq maan loonga",
+      words: [
+        [17.5, "Woh"], [18.0, "jo"], [18.6, "likh"], [19.2, "de"], [19.7, "toh"],
+        [20.4, "usko"], [21.1, "hi"], [21.7, "haq"], [22.4, "maan"], [23.1, "loonga"],
+      ],
+    },
+  ];
+  let SYNCED_LYRICS = JSON.parse(JSON.stringify(DEFAULT_SYNCED_LYRICS));
+
   const SCRIPT_PRESETS = {
     nazron: {
       speakerA: "SHE",
@@ -158,15 +196,15 @@
         "SHE: why are you still awake at 1 AM?",
         "ME: painting a rose that never fades, only for {partner}...",
         "SHE: just for me?",
-        "ME: teri nazron ke sadke, main jaan waar dunga.",
+        "ME: every petal holds a quiet piece of my heart.",
       ],
       sidePoem: [
-        "Teri nazron ke sadke,",
-        "main jaan waar dunga...",
-        "Tu jo keh de to,",
-        "usko hi haq maan lunga.",
-        "Like a rose that never fades,",
-        "my heart blooms only for {partner}.",
+        "In a quiet room at midnight,",
+        "every petal bloomed for {partner}.",
+        "Soft as velvet,",
+        "warm as starlight —",
+        "like a rose that never fades,",
+        "my heart belongs only to {partner}.",
       ],
       butterflyPoem: [
         "Every time you smile,",
@@ -177,14 +215,14 @@
         "will always be beside {partner}.",
       ],
       act2Quote: "you made all of this for me?",
-      act3Quote: "teri nazron ke sadke, main jaan waar dunga.",
+      act3Quote: "every petal holds a quiet piece of my heart.",
     },
     latenight: {
       speakerA: "SHE",
       speakerB: "ME",
       partner: "You",
       lines: [
-        "SHE: what are you building from scratch?",
+        "SHE: what are you making so late at night?",
         "ME: something alive, just for {partner}.",
         "SHE: show me.",
       ],
@@ -226,7 +264,7 @@
         "falling in love all over again.",
       ],
       act2Quote: "it's blooming right in front of me...",
-      act3Quote: "handcrafted from scratch, only for {partner}.",
+      act3Quote: "made with all my heart, only for {partner}.",
     },
   };
 
@@ -245,8 +283,9 @@
       butterflyPoem: p.butterflyPoem.slice(),
       act2Quote: p.act2Quote,
       act3Quote: p.act3Quote,
-      songStart: 113, // 1:53 in Ruposh OST (trimmed past intro to exact "Teri nazron ke sadke...")
-      songDuration: 37, // 37-second trimmed chorus loop (1:53 -> 2:30)
+      songStart: 113, // 1:53 in Ruposh OST ("Teri nazron ke sadke, yeh jaan vaar doonga")
+      songDuration: 26, // 26-second synced 4-line chorus loop
+      customLyrics: null,
     };
   }
 
@@ -259,6 +298,9 @@
         Object.assign(base, saved);
         if (!SHAPE_META[base.shape]) base.shape = "rose";
         if (!THEMES[base.theme]) base.theme = "crimson";
+        if (Array.isArray(base.customLyrics) && base.customLyrics.length) {
+          SYNCED_LYRICS = base.customLyrics;
+        }
       }
     } catch (_) {}
     return base;
@@ -283,6 +325,7 @@
           act3Quote: state.act3Quote,
           songStart: state.songStart,
           songDuration: state.songDuration,
+          customLyrics: state.customLyrics,
         })
       );
     } catch (_) {}
@@ -367,6 +410,16 @@
   const inpAudioFile = document.getElementById("inp-audio-file");
   const songStatusText = document.getElementById("song-status-text");
   const btnResetAudio = document.getElementById("btn-reset-audio");
+  const btnOpenSync = document.getElementById("btn-open-sync");
+  const syncModal = document.getElementById("sync-modal");
+  const btnCloseSync = document.getElementById("btn-close-sync");
+  const btnSyncStart = document.getElementById("btn-sync-start");
+  const btnSyncTap = document.getElementById("btn-sync-tap");
+  const btnSyncCopy = document.getElementById("btn-sync-copy");
+  const btnSyncApply = document.getElementById("btn-sync-apply");
+  const syncProgressEl = document.getElementById("sync-progress");
+  const syncCurrentWordEl = document.getElementById("sync-current-word");
+  const syncNextWordEl = document.getElementById("sync-next-word");
 
   const codeModal = document.getElementById("code-modal");
   const codeModalTitle = document.getElementById("code-modal-title");
@@ -398,8 +451,8 @@
     window.onYouTubeIframeAPIReady = () => {
       const origin = window.location.protocol.startsWith("http") ? window.location.origin : undefined;
       ytPlayer = new window.YT.Player("yt-player", {
-        height: "2",
-        width: "2",
+        height: "200",
+        width: "200",
         videoId: YT_VIDEO_ID,
         playerVars: {
           autoplay: 0,
@@ -414,6 +467,7 @@
         events: {
           onReady: () => {
             ytReady = true;
+            // Pre-cue silently during Act I; only start playing once Act II (Rose) begins!
             if (ytPlayer.cueVideoById) {
               ytPlayer.cueVideoById({
                 videoId: YT_VIDEO_ID,
@@ -421,11 +475,8 @@
                 endSeconds: state.songStart + state.songDuration,
               });
             }
-            if (pendingPlayYT && state.musicOn && state.audioMode === "youtube") {
-              pendingPlayYT = false;
-              ytPlayer.unMute();
-              ytPlayer.setVolume(85);
-              ytPlayer.playVideo();
+            if (state.act >= 2 && state.musicOn && state.audioMode === "youtube") {
+              playTrimmedYouTube(false);
             }
             updateAudioUI();
           },
@@ -453,13 +504,10 @@
   function playTrimmedYouTube(syncOnly = false) {
     if (!ytReady || !ytPlayer) return;
     ytPlayer.unMute();
-    ytPlayer.setVolume(85);
+    ytPlayer.setVolume(90);
     if (syncOnly) {
+      ytPlayer.seekTo(state.songStart, true);
       ytPlayer.playVideo();
-      const cur = ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : 0;
-      if (cur < state.songStart - 2 || cur >= state.songStart + state.songDuration) {
-        ytPlayer.seekTo(state.songStart, true);
-      }
       return;
     }
     if (ytPlayer.loadVideoById) {
@@ -559,9 +607,9 @@
 
   loadYouTubeAPI();
 
-  // Mobile-friendly autoplay unlock: first tap/click anywhere starts audio synchronously
+  // Mobile-friendly autoplay unlock: only unlocks audio once Act II (Rose/Artwork) has started
   function unlockAutoplayOnce(e) {
-    if (!state.musicOn) return;
+    if (!state.musicOn || state.act < 2) return;
     if (e && e.target && btnSound.contains(e.target)) return;
     if (state.audioMode === "youtube" && !ytActuallyPlaying && ytReady && ytPlayer) {
       playTrimmedYouTube(true);
@@ -641,11 +689,23 @@
   function rebuildSidePoemDOM() {
     sidePoemLinesEl.innerHTML = "";
     sideLineEls = [];
+    if (state.shape === "rose") {
+      // On Velvet Rose: show ONLY the live time-synced song lyrics beside the rose (no extra text!)
+      sidePoemKicker.textContent = "♪ TERI NAZRON KE SADKE";
+      sidePoemSign.textContent = "";
+      sidePoemSign.classList.remove("visible");
+      SYNCED_LYRICS.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "side-poem-line" + (idx === 0 ? " highlight" : "");
+        div.textContent = item.text;
+        sidePoemLinesEl.appendChild(div);
+        sideLineEls.push(div);
+      });
+      return;
+    }
+
     const lines = getActiveSidePoem();
-    sidePoemKicker.textContent =
-      state.shape === "butterfly"
-        ? `LOVE NOTE · FOR ${(state.partner || "YOU").toUpperCase()}`
-        : `FOR ${(state.partner || "YOU").toUpperCase()}`;
+    sidePoemKicker.textContent = `LOVE NOTE · FOR ${(state.partner || "YOU").toUpperCase()}`;
     sidePoemSign.textContent = `— ${state.speakerB || "ME"}`;
     sidePoemSign.classList.remove("visible");
 
@@ -664,6 +724,45 @@
       return;
     }
     sidePoemOverlay.classList.remove("hidden");
+
+    if (state.shape === "rose") {
+      // Reveal each WORD at the exact timestamp it is sung — wait while audio is buffering!
+      const rel = getSongRelativeSeconds();
+      if (rel < 0 || rel < SYNCED_LYRICS[0].at) {
+        sideLineEls.forEach((el) => {
+          el.textContent = "";
+          el.classList.remove("visible", "highlight");
+        });
+        return;
+      }
+      let activeIdx = 0;
+      for (let i = SYNCED_LYRICS.length - 1; i >= 0; i--) {
+        if (rel >= SYNCED_LYRICS[i].at) {
+          activeIdx = i;
+          break;
+        }
+      }
+      sideLineEls.forEach((el, i) => {
+        const item = SYNCED_LYRICS[i];
+        if (i < activeIdx) {
+          el.textContent = item.text;
+          el.classList.add("visible");
+          el.classList.remove("highlight");
+        } else if (i === activeIdx) {
+          const shown = item.words
+            .filter(([wTime]) => rel >= wTime)
+            .map(([, word]) => word);
+          el.textContent = shown.join(" ");
+          el.classList.toggle("visible", shown.length > 0);
+          el.classList.add("highlight");
+        } else {
+          el.textContent = "";
+          el.classList.remove("visible", "highlight");
+        }
+      });
+      return;
+    }
+
     const n = sideLineEls.length;
     for (let i = 0; i < n; i++) {
       const thresh = 0.14 + (i / Math.max(1, n)) * 0.66;
@@ -1593,7 +1692,7 @@ if __name__ == "__main__":
     codeFilename.textContent = meta.file;
     dockPyName.textContent = meta.file;
     codeModalTitle.textContent = `${meta.file} — Synced Python Script`;
-    document.title = `${meta.file} — Built From Scratch`;
+    document.title = `For ${state.partner.trim() || "You"} — ${meta.label}`;
     liveCodeView.textContent = code;
     modalCodeContent.textContent = code;
     shapePillIcon.textContent = meta.icon;
@@ -1614,6 +1713,7 @@ if __name__ == "__main__":
   function startAct(actNum) {
     state.act = actNum;
     state.actStartTime = state.elapsed;
+    lastSyncedLyricIdx = -1;
     const meta = SHAPE_META[state.shape];
 
     if (actNum === 1) {
@@ -1621,25 +1721,48 @@ if __name__ == "__main__":
       act1Overlay.classList.remove("hidden");
       captionOverlay.classList.add("hidden");
       sidePoemOverlay.classList.add("hidden");
+      // Keep song silent during Act I opening dialogue; it starts when the Rose appears in Act II
+      bgAudio.pause();
+      if (ytReady && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
+      ytActuallyPlaying = false;
+      updateAudioUI();
       terminalLog.innerHTML = "";
       logTerminal(`$ python3 ${meta.file} --artwork ${state.shape} --palette ${state.theme}`, "t-accent");
       logTerminal(`→ Act I: ${state.speakerA} & ${state.speakerB} dialogue...`);
     } else if (actNum === 2) {
-      phaseLabel.textContent = `${meta.verb} — from scratch`;
+      phaseLabel.textContent = `${meta.verb} — for ${(state.partner || "you").toLowerCase()}`;
       act1Overlay.classList.add("hidden");
-      captionOverlay.classList.remove("hidden");
-      captionSpeakerEl.textContent = state.speakerA;
-      captionQuoteEl.textContent = `“${formatQuote(state.act2Quote)}”`;
-      captionSubEl.textContent = `${meta.label.toUpperCase()} · ${THEMES[state.theme].name.toUpperCase()} · FOR ${(state.partner || "YOU").toUpperCase()}`;
+      // Start the song right when the Rose / Artwork appears in Act II!
+      if (state.musicOn) {
+        if (state.audioMode === "local" && state.customAudioUrl) {
+          bgAudio.currentTime = state.songStart;
+          bgAudio.play().catch(() => {});
+        } else if (ytReady && ytPlayer) {
+          playTrimmedYouTube(true);
+        }
+      }
+      // On Rose, show ONLY the synced lyrics beside the flower (no extra bottom caption clutter)
+      if (state.shape === "rose") {
+        captionOverlay.classList.add("hidden");
+      } else {
+        captionOverlay.classList.remove("hidden");
+        captionSpeakerEl.textContent = state.speakerA;
+        captionQuoteEl.textContent = `“${formatQuote(state.act2Quote)}”`;
+        captionSubEl.textContent = `${meta.label.toUpperCase()} · ${THEMES[state.theme].name.toUpperCase()} · FOR ${(state.partner || "YOU").toUpperCase()}`;
+      }
       rebuildSidePoemDOM();
       logTerminal(`→ Act II: ${meta.verb} stroke by stroke...`, "t-ok");
     } else if (actNum === 3) {
       phaseLabel.textContent = `${meta.label.toLowerCase()} · alive in spotlight`;
       act1Overlay.classList.add("hidden");
-      captionOverlay.classList.remove("hidden");
-      captionSpeakerEl.textContent = state.speakerB;
-      captionQuoteEl.textContent = `“${formatQuote(state.act3Quote)}”`;
-      captionSubEl.textContent = `TERI NAZRON KE SADKE · HANDCRAFTED FOR ${(state.partner || "YOU").toUpperCase()}`;
+      if (state.shape === "rose") {
+        captionOverlay.classList.add("hidden");
+      } else {
+        captionOverlay.classList.remove("hidden");
+        captionSpeakerEl.textContent = state.speakerB;
+        captionQuoteEl.textContent = `“${formatQuote(state.act3Quote)}”`;
+        captionSubEl.textContent = `EVERY PETAL · MADE ONLY FOR ${(state.partner || "YOU").toUpperCase()}`;
+      }
       updateSidePoemReveal(1.0);
       logTerminal("✓ Act III: artwork complete & breathing.", "t-ok");
     }
@@ -1651,6 +1774,50 @@ if __name__ == "__main__":
     playPauseIco.textContent = "⏸";
     playPauseLbl.textContent = "Pause";
     startAct(1);
+  }
+
+  let lastSyncedLyricIdx = -1;
+
+  function getSongRelativeSeconds() {
+    if (state.musicOn) {
+      if (state.audioMode === "youtube") {
+        // Hold lyrics until YouTube audio is genuinely playing (never drift ahead while buffering!)
+        if (!ytReady || !ytActuallyPlaying || !ytPlayer || !ytPlayer.getCurrentTime) return -1;
+        return ytPlayer.getCurrentTime() - state.songStart;
+      }
+      if (state.audioMode === "local") {
+        if (bgAudio.paused) return -1;
+        return bgAudio.currentTime - state.songStart;
+      }
+    }
+    return (state.elapsed - state.actStartTime) % state.songDuration;
+  }
+
+  function updateSyncedLyricsCaption() {
+    if (state.act < 2 || state.shape === "rose") return;
+    // Only show live synced song lyrics in bottom caption on Heart/Butterfly after 45% bloom in Act II
+    const actTime = Math.max(0, state.elapsed - state.actStartTime);
+    if (state.act === 2 && actTime < state.act2Duration * 0.45) return;
+
+    const rel = getSongRelativeSeconds();
+    let idx = 0;
+    for (let i = SYNCED_LYRICS.length - 1; i >= 0; i--) {
+      if (rel >= SYNCED_LYRICS[i].at) {
+        idx = i;
+        break;
+      }
+    }
+
+    if (idx !== lastSyncedLyricIdx) {
+      lastSyncedLyricIdx = idx;
+      captionSpeakerEl.textContent = ytActuallyPlaying || (state.audioMode === "local" && !bgAudio.paused)
+        ? "♪ TERI NAZRON KE SADKE"
+        : state.speakerB;
+      captionQuoteEl.classList.remove("lyric-pop");
+      void captionQuoteEl.offsetWidth;
+      captionQuoteEl.textContent = `“${SYNCED_LYRICS[idx].text}”`;
+      captionQuoteEl.classList.add("lyric-pop");
+    }
   }
 
   function renderFrame(dt) {
@@ -1728,6 +1895,7 @@ if __name__ == "__main__":
     }
 
     updateSidePoemReveal(progress);
+    updateSyncedLyricsCaption();
 
     if (state.shape === "rose") {
       drawRealisticRose(progress, theme, dt);
@@ -2016,7 +2184,119 @@ if __name__ == "__main__":
     });
   });
 
+  // --------------------------------------------------------------------------
+  // Tap-to-Sync Word Timing Recorder (millisecond-exact sync to audio)
+  // --------------------------------------------------------------------------
+  let syncActive = false;
+  let syncFlatWords = [];
+  let syncCursor = 0;
+  let syncRecorded = [];
+
+  function openSyncModal() {
+    storyModal.classList.add("hidden");
+    syncModal.classList.remove("hidden");
+    syncActive = false;
+    syncCursor = 0;
+    syncRecorded = [];
+    syncFlatWords = [];
+    DEFAULT_SYNCED_LYRICS.forEach((line, li) => {
+      line.words.forEach(([, w]) => syncFlatWords.push({ li, word: w }));
+    });
+    syncProgressEl.textContent = `WORD 0 / ${syncFlatWords.length}`;
+    syncCurrentWordEl.textContent = syncFlatWords[0].word;
+    syncNextWordEl.textContent = "Click Start Song, then press Spacebar on each word as you hear it";
+    btnSyncTap.disabled = true;
+    btnSyncCopy.classList.add("hidden");
+    btnSyncApply.classList.add("hidden");
+  }
+
+  function recordSyncWord() {
+    if (!syncActive || syncCursor >= syncFlatWords.length) return;
+    const rawT =
+      state.audioMode === "youtube" && ytReady && ytPlayer && ytPlayer.getCurrentTime
+        ? ytPlayer.getCurrentTime() - state.songStart
+        : state.audioMode === "local" && !bgAudio.paused
+        ? bgAudio.currentTime - state.songStart
+        : 0;
+    const t = Math.max(0, Math.round(rawT * 100) / 100);
+    syncRecorded.push({ ...syncFlatWords[syncCursor], t });
+    syncCursor++;
+    syncProgressEl.textContent = `WORD ${syncCursor} / ${syncFlatWords.length}`;
+    if (syncCursor < syncFlatWords.length) {
+      syncCurrentWordEl.textContent = syncFlatWords[syncCursor].word;
+      syncNextWordEl.textContent =
+        syncCursor + 1 < syncFlatWords.length
+          ? `Next: "${syncFlatWords[syncCursor + 1].word}"`
+          : "Last word!";
+    } else {
+      syncActive = false;
+      btnSyncTap.disabled = true;
+      syncCurrentWordEl.textContent = "✓ All Words Synced!";
+      syncNextWordEl.textContent = "Click Save Exact Sync to apply immediately.";
+      btnSyncCopy.classList.remove("hidden");
+      btnSyncApply.classList.remove("hidden");
+    }
+  }
+
+  function buildRecordedLyrics() {
+    const out = DEFAULT_SYNCED_LYRICS.map((l) => ({ at: 0, text: l.text, words: [] }));
+    syncRecorded.forEach((r) => {
+      out[r.li].words.push([r.t, r.word]);
+    });
+    out.forEach((l) => {
+      l.at = l.words.length ? l.words[0][0] : 0;
+    });
+    return out;
+  }
+
+  if (btnOpenSync) btnOpenSync.addEventListener("click", openSyncModal);
+  if (btnCloseSync) btnCloseSync.addEventListener("click", () => {
+    syncActive = false;
+    syncModal.classList.add("hidden");
+  });
+  if (btnSyncStart) btnSyncStart.addEventListener("click", () => {
+    syncActive = true;
+    syncCursor = 0;
+    syncRecorded = [];
+    btnSyncTap.disabled = false;
+    btnSyncCopy.classList.add("hidden");
+    btnSyncApply.classList.add("hidden");
+    syncProgressEl.textContent = `WORD 0 / ${syncFlatWords.length}`;
+    syncCurrentWordEl.textContent = syncFlatWords[0].word;
+    syncNextWordEl.textContent = `Next: "${syncFlatWords[1].word}" — tap Spacebar when you hear "${syncFlatWords[0].word}"`;
+    state.musicOn = true;
+    if (state.audioMode === "local" && state.customAudioUrl) {
+      bgAudio.currentTime = state.songStart;
+      bgAudio.play().catch(() => {});
+    } else if (ytReady && ytPlayer) {
+      playTrimmedYouTube(true);
+    }
+  });
+  if (btnSyncTap) btnSyncTap.addEventListener("click", recordSyncWord);
+  if (btnSyncCopy) btnSyncCopy.addEventListener("click", () => {
+    navigator.clipboard.writeText(JSON.stringify(buildRecordedLyrics())).then(() => {
+      btnSyncCopy.textContent = "Copied!";
+      setTimeout(() => (btnSyncCopy.textContent = "Copy Timings JSON"), 1500);
+    });
+  });
+  if (btnSyncApply) btnSyncApply.addEventListener("click", () => {
+    const rec = buildRecordedLyrics();
+    SYNCED_LYRICS = rec;
+    state.customLyrics = rec;
+    const lastT = syncRecorded.length ? syncRecorded[syncRecorded.length - 1].t : 24;
+    state.songDuration = Math.max(15, Math.ceil(lastT + 3));
+    savePersistedState();
+    rebuildSidePoemDOM();
+    syncModal.classList.add("hidden");
+    startAct(2);
+  });
+
   window.addEventListener("keydown", (e) => {
+    if (syncActive && e.code === "Space") {
+      e.preventDefault();
+      recordSyncWord();
+      return;
+    }
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
     if (e.code === "Space") {
       e.preventDefault();
@@ -2024,6 +2304,8 @@ if __name__ == "__main__":
     } else if (e.key === "r" || e.key === "R") {
       replayFromScratch();
     } else if (e.key === "Escape") {
+      syncActive = false;
+      syncModal.classList.add("hidden");
       storyModal.classList.add("hidden");
       codeModal.classList.add("hidden");
     }

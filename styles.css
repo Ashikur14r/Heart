@@ -68,17 +68,17 @@ body {
   display: none !important;
 }
 
-/* Keep YouTube player in-viewport (2x2px) so iOS Safari / Android Chrome allow audio playback */
+/* YouTube IFrame requires >=200x200 in-viewport size or YouTube blocks playback */
 .yt-hidden {
   position: fixed;
-  width: 2px;
-  height: 2px;
+  width: 200px;
+  height: 200px;
   right: 0;
   bottom: 0;
-  opacity: 0.01;
+  opacity: 0.001;
   pointer-events: none;
   overflow: hidden;
-  z-index: -1;
+  z-index: 1;
 }
 
 /* App Shell & Split Code Layout */
@@ -267,6 +267,92 @@ body {
   box-shadow: 0 0 16px var(--accent-glow);
 }
 
+/* 1-Tap Romantic Entry Curtain (unlocks autoplay audio on Desktop, iOS & Android) */
+.entry-curtain {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 45%, rgba(42, 8, 22, 0.92), rgba(6, 2, 8, 0.98) 72%);
+  backdrop-filter: blur(8px);
+  z-index: 40;
+  cursor: pointer;
+  transition: opacity 0.7s ease, visibility 0.7s ease;
+}
+
+.entry-curtain.fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.entry-glow-orb {
+  font-size: 46px;
+  margin-bottom: 18px;
+  filter: drop-shadow(0 0 24px var(--accent));
+  animation: floatOrb 2.6s ease-in-out infinite;
+}
+
+@keyframes floatOrb {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-7px) scale(1.06); }
+}
+
+.entry-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--accent-soft);
+  margin-bottom: 12px;
+  opacity: 0.85;
+}
+
+.entry-title {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(24px, 4.5vw, 40px);
+  color: #fff4fa;
+  text-shadow: 0 0 28px var(--accent-glow);
+  margin-bottom: 28px;
+}
+
+.entry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 190, 220, 0.35);
+  background: var(--accent);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  box-shadow: 0 0 32px var(--accent-glow), 0 8px 24px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.entry-btn:hover {
+  transform: scale(1.04);
+  filter: brightness(1.1);
+}
+
+.entry-hint {
+  margin-top: 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
 /* Act I Dialogue Intro Overlay */
 .act1-overlay {
   position: absolute;
@@ -354,6 +440,15 @@ body {
   font-size: clamp(19px, 2.4vw, 28px);
   color: #fff2f8;
   text-shadow: 0 0 20px var(--accent-glow);
+}
+
+.caption-quote.lyric-pop {
+  animation: lyricFadeIn 0.65s ease both;
+}
+
+@keyframes lyricFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .caption-sub {
@@ -682,6 +777,15 @@ body {
   background: rgba(255, 255, 255, 0.06);
   border-color: var(--border-subtle);
   color: var(--text-main);
+}
+
+.sync-word-display {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 32px;
+  color: #fff4fa;
+  text-shadow: 0 0 24px var(--accent-glow);
+  min-height: 46px;
 }
 
 .code-modal-pre {
