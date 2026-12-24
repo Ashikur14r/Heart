@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>For You — A Velvet Rose</title>
+  <title>For You — A Velvet Heart</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="theme-crimson">
@@ -15,7 +15,7 @@
           <span class="dot red"></span>
           <span class="dot yellow"></span>
           <span class="dot green"></span>
-          <span id="code-filename" class="code-filename">love_rose.py</span>
+          <span id="code-filename" class="code-filename">love_heart.py</span>
           <span class="code-lang">Python 3.12</span>
         </div>
         <button id="btn-pane-export" class="mini-btn" title="Download Python script">Export .py</button>
@@ -36,9 +36,9 @@
           <span id="phase-label">a quiet note · for you</span>
         </div>
         <div class="top-right-controls">
-          <button id="btn-shape-cycle" class="pill-btn" title="Switch Artwork (Rose / Heart / Butterfly)">
-            <span id="shape-pill-icon">🌹</span>
-            <span id="shape-pill-text">Velvet Rose</span>
+          <button id="btn-shape-cycle" class="pill-btn" title="Switch Artwork (Heart / Rose / Butterfly)">
+            <span id="shape-pill-icon">❤</span>
+            <span id="shape-pill-text">Velvet Heart</span>
           </button>
           <button id="btn-sound" class="pill-btn active" title="Play / Pause Teri Nazron Ke Sadke (from 1:53)">
             <span id="sound-icon">🔊</span>
@@ -67,14 +67,14 @@
       <!-- Interactive "Touch to Bloom" Prompt (unlocks song naturally without mentioning audio) -->
       <section id="bloom-prompt" class="bloom-prompt hidden" aria-label="Touch to bloom">
         <div class="bloom-ring"></div>
-        <div class="bloom-label">touch to bloom</div>
+        <div id="bloom-label" class="bloom-label">touch my heart</div>
       </section>
 
       <!-- Act II / III Bottom Poetic Caption -->
       <section id="caption-overlay" class="caption-overlay hidden">
         <div id="caption-speaker" class="caption-speaker">ME</div>
-        <div id="caption-quote" class="caption-quote">“every petal holds a quiet piece of my heart.”</div>
-        <div id="caption-sub" class="caption-sub">EVERY PETAL · MADE ONLY FOR YOU</div>
+        <div id="caption-quote" class="caption-quote">“every heartbeat in this sky belongs only to you.”</div>
+        <div id="caption-sub" class="caption-sub">EVERY HEARTBEAT · MADE ONLY FOR YOU</div>
       </section>
 
       <!-- Floating Bottom Control Dock -->
@@ -97,7 +97,7 @@
         </button>
         <button id="btn-export-modal" class="dock-btn accent" title="View & Download Python Code">
           <span class="dock-ico">&lt;/&gt;</span>
-          <span id="dock-py-name">love_rose.py</span>
+          <span id="dock-py-name">love_heart.py</span>
         </button>
       </nav>
     </main>
@@ -125,13 +125,13 @@
         <div class="field-group">
           <label class="field-label">Artwork</label>
           <div class="choice-grid cols-3" id="shape-choices">
-            <button type="button" class="choice-btn active" data-shape="rose">
-              <strong>🌹 Velvet Rose</strong>
-              <span>Realistic petals + text</span>
-            </button>
-            <button type="button" class="choice-btn" data-shape="heart">
+            <button type="button" class="choice-btn active" data-shape="heart">
               <strong>❤ Velvet Heart</strong>
               <span>3D glowing heart</span>
+            </button>
+            <button type="button" class="choice-btn" data-shape="rose">
+              <strong>🌹 Velvet Rose</strong>
+              <span>Realistic petals + text</span>
             </button>
             <button type="button" class="choice-btn" data-shape="butterfly">
               <strong>🦋 Butterfly</strong>
@@ -141,7 +141,7 @@
         </div>
 
         <!-- Heart Style (shown when Heart is selected) -->
-        <div class="field-group hidden" id="heart-style-group">
+        <div class="field-group" id="heart-style-group">
           <label class="field-label">Heart Visual Style</label>
           <div class="choice-grid cols-3" id="style-choices">
             <button type="button" class="choice-btn active" data-style="velvet">
@@ -231,7 +231,7 @@
         <!-- Final Closing Quote -->
         <div class="field-group">
           <label class="field-label" for="inp-closing-quote">Closing Line (Act III)</label>
-          <input id="inp-closing-quote" type="text" class="text-input" value="every petal holds a quiet piece of my heart." />
+          <input id="inp-closing-quote" type="text" class="text-input" value="every heartbeat in this sky belongs only to you." />
         </div>
 
         <!-- Song Clip Settings -->
@@ -300,7 +300,7 @@
     <div class="modal-card modal-wide">
       <div class="modal-header">
         <div>
-          <h2 id="code-modal-title">love_rose.py — Standalone Python Script</h2>
+          <h2 id="code-modal-title">love_heart.py — Standalone Python Script</h2>
           <p class="modal-subtitle">Pure Python 3 script synced with your custom artwork &amp; story.</p>
         </div>
         <button id="btn-close-code" class="icon-close" aria-label="Close">×</button>

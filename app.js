@@ -12,8 +12,8 @@
   "use strict";
 
   const YT_VIDEO_ID = "FAb39v8bkAg"; // Ruposh OST - Teri Nazron Ke Sadke (Wajhi Farooki)
-  const STORAGE_KEY = "romantic_cinema_story_v21";
-  try { localStorage.removeItem("romantic_cinema_story_v20"); } catch (_) {}
+  const STORAGE_KEY = "romantic_cinema_story_v22";
+  try { localStorage.removeItem("romantic_cinema_story_v21"); } catch (_) {}
 
   // --------------------------------------------------------------------------
   // Palettes, Presets & Phrase Banks
@@ -126,7 +126,7 @@
     butterfly: { label: "Butterfly", icon: "🦋", file: "love_butterfly.py", verb: "painting iridescent butterfly" },
     heart: { label: "Velvet Heart", icon: "❤", file: "love_heart.py", verb: "sculpting velvet heart" },
   };
-  const SHAPE_ORDER = ["rose", "heart", "butterfly"];
+  const SHAPE_ORDER = ["heart", "rose", "butterfly"];
 
   const VELVET_LOVE_WORDS = [
     "My Sunshine", "My Love", "Jaan", "Sweetheart", "Meri Duniya",
@@ -193,19 +193,19 @@
       speakerB: "ME",
       partner: "You",
       lines: [
-        "SHE: tell me honestly… what am I to you?",
-        "ME: the quiet peace my heart searched for its whole life.",
-        "SHE: even on the darkest nights?",
-        "ME: especially then — one glance from you lights up my whole world.",
-        "SHE: you really mean that?",
-        "ME: I kept a rose that never fades, just for {partner}… touch it gently, and listen.",
+        "SHE: why do you always look at me like that?",
+        "ME: because every time I see you, the whole world goes quiet.",
+        "SHE: and what if the noise comes back?",
+        "ME: then I’ll hold your hand tighter, until all you hear is us.",
+        "SHE: you really carry all of that inside?",
+        "ME: see for yourself — I poured every heartbeat into this, just for {partner}.",
       ],
       sidePoem: [
-        "In a quiet room at midnight,",
-        "every petal bloomed for {partner}.",
-        "Soft as velvet,",
-        "warm as starlight —",
-        "like a rose that never fades,",
+        "In a quiet world at midnight,",
+        "every heartbeat calls for {partner}.",
+        "Warm as a whispered prayer,",
+        "bright as the first star —",
+        "through every season and every lifetime,",
         "my heart belongs only to {partner}.",
       ],
       butterflyPoem: [
@@ -216,8 +216,8 @@
         "my favorite place in this world",
         "will always be beside {partner}.",
       ],
-      act2Quote: "you made all of this for me?",
-      act3Quote: "every petal holds a quiet piece of my heart.",
+      act2Quote: "every word in there… is for me?",
+      act3Quote: "every heartbeat in this sky belongs only to {partner}.",
     },
     latenight: {
       speakerA: "SHE",
@@ -273,7 +273,7 @@
   function makeDefaultState() {
     const p = SCRIPT_PRESETS.nazron;
     return {
-      shape: "rose",
+      shape: "heart",
       style: "velvet",
       theme: "crimson",
       preset: "nazron",
@@ -298,7 +298,7 @@
       if (raw) {
         const saved = JSON.parse(raw);
         Object.assign(base, saved);
-        if (!SHAPE_META[base.shape]) base.shape = "rose";
+        if (!SHAPE_META[base.shape]) base.shape = "heart";
         if (!THEMES[base.theme]) base.theme = "crimson";
         if (Array.isArray(base.customLyrics) && base.customLyrics.length) {
           SYNCED_LYRICS = base.customLyrics;
@@ -359,6 +359,7 @@
   const phaseLabel = document.getElementById("phase-label");
   const act1Overlay = document.getElementById("act1-overlay");
   const bloomPrompt = document.getElementById("bloom-prompt");
+  const bloomLabelEl = document.getElementById("bloom-label");
   const dialogueSpeakerEl = document.getElementById("dialogue-speaker");
   const dialogueTextEl = document.getElementById("dialogue-text");
   const captionOverlay = document.getElementById("caption-overlay");
@@ -1662,6 +1663,58 @@
     ctx.restore();
   }
 
+  // Softly pulsing glowing velvet heart shown during Act 1.5 ("touch my heart")
+  function drawWaitingHeart(theme) {
+    const cx = W * 0.50;
+    const cy = H * 0.455;
+    const s = Math.min(W * 0.16, H * 0.14);
+    const beatCycle = (state.elapsed * (68 / 60)) % 1.0;
+    const b1 = Math.exp(-Math.pow((beatCycle - 0.14) / 0.07, 2));
+    const b2 = Math.exp(-Math.pow((beatCycle - 0.30) / 0.08, 2)) * 0.55;
+    const pulse = 1.0 + (b1 + b2) * 0.075;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(pulse, pulse);
+
+    // Warm crimson spotlight halo behind heart
+    const halo = ctx.createRadialGradient(0, 0, s * 0.1, 0, 0, s * 1.85);
+    halo.addColorStop(0, rgbStr(theme.petalLight, 0.38 + (b1 + b2) * 0.14));
+    halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 1.85, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Parametric sculpted velvet heart
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const t = (i / 120) * Math.PI * 2;
+      const [px, py] = heartPt(t, 0, 0, s);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+
+    const grad = ctx.createRadialGradient(-s * 0.32, -s * 0.32, s * 0.05, 0, s * 0.1, s * 1.25);
+    grad.addColorStop(0.0, rgbStr(theme.petalRim, 0.96));
+    grad.addColorStop(0.28, rgbStr(theme.petalLight, 0.98));
+    grad.addColorStop(0.68, rgbStr(theme.petalMid, 0.98));
+    grad.addColorStop(1.0, rgbStr(theme.petalDark, 0.99));
+
+    ctx.shadowColor = theme.outlineGlow;
+    ctx.shadowBlur = 24 + (b1 + b2) * 14;
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = theme.outline;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
   // Softly breathing closed velvet rosebud shown during "touch to bloom" stage
   function drawClosedRosebud(theme) {
     const cx = W * 0.50;
@@ -1825,6 +1878,14 @@ if __name__ == "__main__":
       act1Overlay.classList.add("hidden");
       captionOverlay.classList.add("hidden");
       sidePoemOverlay.classList.add("hidden");
+      if (bloomLabelEl) {
+        bloomLabelEl.textContent =
+          state.shape === "heart"
+            ? "touch my heart"
+            : state.shape === "butterfly"
+            ? "touch to awaken"
+            : "touch to bloom";
+      }
       if (bloomPrompt) bloomPrompt.classList.remove("hidden");
       updateAudioUI();
     } else if (actNum === 2) {
@@ -1860,7 +1921,13 @@ if __name__ == "__main__":
         captionOverlay.classList.remove("hidden");
         captionSpeakerEl.textContent = state.speakerB;
         captionQuoteEl.textContent = `“${formatQuote(state.act3Quote)}”`;
-        captionSubEl.textContent = `EVERY PETAL · MADE ONLY FOR ${(state.partner || "YOU").toUpperCase()}`;
+        const subPrefix =
+          state.shape === "heart"
+            ? "EVERY HEARTBEAT"
+            : state.shape === "butterfly"
+            ? "EVERY WINGBEAT"
+            : "EVERY PETAL";
+        captionSubEl.textContent = `${subPrefix} · MADE ONLY FOR ${(state.partner || "YOU").toUpperCase()}`;
       }
       updateSidePoemReveal(1.0);
       logTerminal("✓ Act III: artwork complete & breathing.", "t-ok");
@@ -1990,7 +2057,11 @@ if __name__ == "__main__":
     }
 
     if (state.act === 1.5) {
-      drawClosedRosebud(theme);
+      if (state.shape === "heart") {
+        drawWaitingHeart(theme);
+      } else {
+        drawClosedRosebud(theme);
+      }
       return;
     }
 
